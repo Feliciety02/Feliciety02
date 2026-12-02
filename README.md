@@ -26,4 +26,5 @@
 <br/><br/>
 
 <picture><img src="https://komarev.com/ghpvc/?username=Feliciety02&label=Farm%20visitors&color=c48a4f&style=flat-square" alt="Farm visitors" /></picture>
+
 </div>
