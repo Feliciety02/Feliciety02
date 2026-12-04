@@ -3,7 +3,7 @@
 
 <picture><img src="assets/farm.svg" width="100%" alt="Fe Anne's Farm: my last six months of GitHub contributions as a pixel farm. Busier days grow bigger crops while I water the field from morning to night: a pixel me with a chestnut low bun, black top, blue overalls and a pearl earring on each ear." /></picture>
 
-<picture><img src="assets/dialogue.svg" width="100%" alt="Hi there! I'm Fe Anne  Computer Science Student | University of MindanaoUI/UX Designer &amp; Web DeveloperBuilding user-centered digital solutions Now tending: START Davao Chapter" /></picture>
+<picture><img src="assets/dialogue.svg" width="100%" alt="Hi there! I'm Fe Anne  Computer Science Student | University of Mindanao UI/UX Designer &amp; Web Developer Building user-centered digital solutions Now tending: START Davao Chapter" /></picture>
 
 <picture><img src="assets/backpack.svg" width="100%" alt="Inventory: TypeScript, Python, JavaScript, HTML, Jupyter, Dart, PHP, Figma" /></picture>
 
