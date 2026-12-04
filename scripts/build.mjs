@@ -14,17 +14,17 @@ import { fileURLToPath } from 'node:url';
 import { fetchCalendar, sampleCalendar, renderFarm } from './farm.mjs';
 import { fetchProfile, sampleProfile, languages, relevantRepos } from './profile.mjs';
 import { renderDialogue, renderInventory, renderQuest, renderMail, renderBanner } from './cards.mjs';
-import { clean, wrap } from './pixel.mjs';
+import { clean, wrap, escapeXml } from './pixel.mjs';
 import { socialIcon } from './logos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'assets');
-mkdirSync(out, { recursive: true });
 
 const login = process.env.GH_LOGIN || 'Feliciety02';
 const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
-const useSample = process.argv.includes('--sample') || !token;
-if (useSample && !process.argv.includes('--sample')) console.warn('No GITHUB_TOKEN set, using sample data.');
+const useSample = process.argv.includes('--sample');
+if (!useSample && !token) throw new Error('GITHUB_TOKEN is required for live data. Use --sample for an offline preview.');
+mkdirSync(out, { recursive: true });
 
 const cfgPath = join(root, 'profile.config.json');
 const cfg = existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, 'utf8')) : {};
@@ -35,7 +35,7 @@ const [calendar, profile] = useSample
 
 const name = clean(cfg.name || profile.name || login);
 const write = (file, svg) => writeFileSync(join(out, file), svg);
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const esc = escapeXml;
 
 // ---- farm
 const farmName = `${name.length > 11 ? name.split(' ')[0] : name}'s Farm`;
@@ -66,13 +66,18 @@ write('backpack.svg', renderInventory(items));
 write('backpack-still.svg', renderInventory(items, { static: true }));
 
 // ---- quest log: ranked repos, pinned repos, or an explicit list from config
-rmSync(join(out, 'quests'), { recursive: true, force: true });
-mkdirSync(join(out, 'quests'));
 const pinnedNames = cfg.quests;
-let quests = Array.isArray(pinnedNames) && pinnedNames.length
-  ? pinnedNames.map((n) => profile.repos.find((r) => r.name === n)).filter(Boolean)
+const explicitQuests = Array.isArray(pinnedNames) && pinnedNames.length;
+let quests = explicitQuests
+  ? pinnedNames.map((n) => profile.repos.find((r) => r.name === n))
   : cfg.questSource === 'pinned' && profile.pinned.length ? profile.pinned.slice(0, cfg.maxQuests || 6)
   : relevantRepos(profile, cfg.maxQuests || 6);
+if (explicitQuests) {
+  const missing = pinnedNames.filter((_, i) => !quests[i]);
+  if (missing.length) throw new Error(`Configured quest repositories not found: ${missing.join(', ')}`);
+}
+rmSync(join(out, 'quests'), { recursive: true, force: true });
+mkdirSync(join(out, 'quests'));
 quests.forEach((r, i) => write(`quests/${i + 1}.svg`, renderQuest(r, i, { now: Date.parse(calendar.weeks.flat().at(-1).date) + 864e5 })));
 write('banner-quests.svg', renderBanner('Quest Log', 'What I have been working on lately'));
 
@@ -102,11 +107,11 @@ ${motionAware('assets/backpack.svg', `Inventory: ${items.map((i) => i.label).joi
 
 ${still('assets/banner-quests.svg', 'Quest Log')}
 
-${quests.map((r, i) => `<a href="${r.url}">${img(`assets/quests/${i + 1}.svg`, `${r.name}: ${r.description}`)}</a>`).join('\n')}
+${quests.map((r, i) => `<a href="${esc(r.url)}">${img(`assets/quests/${i + 1}.svg`, `${r.name}: ${r.description}`)}</a>`).join('\n')}
 
 ${still('assets/banner-mail.svg', 'Mailbox')}
 
-${mail.map((s, i) => `<a href="${s.url}">${img(`assets/mail/${i + 1}.svg`, `${s.provider.toLowerCase()}: ${s.name}`, '32%')}</a>`).join('\n')}
+${mail.map((s, i) => `<a href="${esc(s.url)}">${img(`assets/mail/${i + 1}.svg`, `${s.provider.toLowerCase()}: ${s.name}`, '32%')}</a>`).join('\n')}
 
 <br/><br/>
 
