@@ -192,7 +192,7 @@ export function snowify(rows, ch = 'w') {
 /** Keep only characters the pixel font can draw (drops emoji etc.). */
 export function clean(str) {
   return [...String(str || '')
-    .replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/·/g, '•')]
+    .replace(/\s+/g, ' ').replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/·/g, '•')]
     .filter((ch) => GLYPHS[ch] || GLYPHS[ch.toUpperCase()])
     .join('').replace(/\s+/g, ' ').trim();
 }
