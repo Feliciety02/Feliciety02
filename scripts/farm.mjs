@@ -1,8 +1,8 @@
-// The animated farm. Every day of the contribution calendar is a tilled plot;
-// busier days grow bigger crops. The year runs left to right through the four
-// seasons, a little farmer waters each plot, and the sky turns from day to a
+// The animated farm. Every recent day of the contribution calendar is a tilled
+// plot; busier days grow bigger crops. The field uses the current season,
+// a little farmer waters each plot, and the sky turns from day to a
 // starry night and back.
-import { sprite, text, textWidth, rng, hash, Grid, snowify } from './pixel.mjs';
+import { sprite, text, textWidth, rng, hash, Grid, snowify, escapeXml } from './pixel.mjs';
 
 const P = 16;
 
@@ -587,7 +587,7 @@ export function renderFarm({ total, weeks: allWeeks }, { name = "Fe Anne's Farm"
 
   const night = (vals) => `<animate attributeName="opacity" dur="${T}s" repeatCount="indefinite" keyTimes="${KT}" values="${vals}"/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" shape-rendering="crispEdges" role="img" aria-labelledby="t d">
-<title id="t">${name.replace(/'/g, '&#39;')}</title>
+<title id="t">${escapeXml(name)}</title>
 <desc id="d">A pixel-art farm showing the most recent ${cols} weeks of GitHub contributions. Each day is a tilled plot; busier days grow bigger crops. The farm is dressed for the current season. The yearly contribution total appears in the panel.</desc>
 ${defs}${style}
 <g clip-path="url(#frame)">

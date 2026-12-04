@@ -1,5 +1,5 @@
 // The dialogue box ("Hi, I'm Fe Anne") and the backpack inventory.
-import { sprite, text, textWidth, clean, wrap } from './pixel.mjs';
+import { sprite, text, textWidth, clean, wrap, escapeXml } from './pixel.mjs';
 import { logoFor, socialIcon } from './logos.mjs';
 
 const W = 896;
@@ -67,7 +67,7 @@ export function renderDialogue(lines, { portrait, name = 'Fe Anne', static: stil
     ${text(name, Math.round(fx + plateW / 2 - textWidth(name, 2) / 2), plateY + 10, 2, '#fff3d6', '#6a3415')}`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" shape-rendering="crispEdges" role="img" aria-labelledby="t">
-<title id="t">${lines.join(' ').replace(/\*/g, '').replace(/&/g, '&amp;').replace(/'/g, '&#39;')}</title>
+<title id="t">${escapeXml(lines.join(' ').replace(/\*/g, ''))}</title>
 <defs>${clips}</defs>
 ${still ? '' : `<style>.bob{animation:bob 2.4s steps(1) infinite}@keyframes bob{50%{transform:translateY(2px)}}
 .hop{animation:hop .8s steps(1) infinite}@keyframes hop{50%{transform:translateY(3px)}}
@@ -79,6 +79,15 @@ ${panel}
 }
 
 export function renderInventory(items, { static: still = false } = {}) {
+  if (!items.length) {
+    const H = 190, message = 'No tools listed yet';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" shape-rendering="crispEdges" role="img" aria-labelledby="t">
+<title id="t">Inventory: no tools listed yet</title>
+${woodFrame(W, H)}
+${text('Inventory', 40, 28, 2, '#c23a4c', '#f0d09a')}
+${text(message, Math.round((W - textWidth(message, 2)) / 2), 90, 2, DARK)}
+</svg>`;
+  }
   const slot = 72, pitch = 80, cols = items.length;
   const gridW = cols * pitch - (pitch - slot);
   const x0 = Math.round((W - gridW) / 2), y0 = 52;
@@ -109,7 +118,7 @@ export function renderInventory(items, { static: still = false } = {}) {
   const title = 'Inventory';
   const tag = 'Languages & tools I build with';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" shape-rendering="crispEdges" role="img" aria-labelledby="t">
-<title id="t">Tech stack: ${items.map((i) => i.label).join(', ')}</title>
+<title id="t">Tech stack: ${escapeXml(items.map((i) => i.label).join(', '))}</title>
 ${still ? '' : `<style>.it{animation:it 2s steps(2) infinite}@keyframes it{50%{transform:translateY(-2px)}}@media (prefers-reduced-motion:reduce){.it{animation:none}}</style>`}
 ${woodFrame(W, H)}
 ${text(title, x0, 26, 2, '#c23a4c', '#f0d09a')}
@@ -120,7 +129,7 @@ ${names}
 </svg>`;
 }
 
-const svgOpen = (w, h, title) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" shape-rendering="crispEdges" role="img" aria-label="${title.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}">`;
+const svgOpen = (w, h, title) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" shape-rendering="crispEdges" role="img" aria-label="${escapeXml(title)}">`;
 const fit = (s, n) => (s.length > n ? s.slice(0, n - 2).trimEnd() + '..' : s);
 
 /** A wooden signboard used as a section heading. */

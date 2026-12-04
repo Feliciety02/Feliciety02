@@ -1,6 +1,11 @@
 // Tiny pixel-art helpers: sprites and a 5x7 pixel font, rendered as SVG paths
 // (one <path> per colour, so the files stay small).
 
+/** Escape text and quoted attribute values in generated SVG/HTML. */
+export function escapeXml(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+}
+
 export function sprite(rows, pal, s = 1, ox = 0, oy = 0) {
   const byColor = {};
   rows.forEach((row, y) => {
@@ -14,7 +19,7 @@ export function sprite(rows, pal, s = 1, ox = 0, oy = 0) {
       x = e;
     }
   });
-  return Object.entries(byColor).map(([c, d]) => `<path fill="${c}" d="${d.join('')}"/>`).join('');
+  return Object.entries(byColor).map(([c, d]) => `<path fill="${escapeXml(c)}" d="${d.join('')}"/>`).join('');
 }
 
 const G = {
@@ -139,8 +144,8 @@ export function textD(str, x, y, s) {
 /** Pixel text with a 1-pixel drop shadow. */
 export function text(str, x, y, s, fill, shadow) {
   let out = '';
-  if (shadow) out += `<path fill="${shadow}" d="${textD(str, x + s, y + s, s)}"/>`;
-  return out + `<path fill="${fill}" d="${textD(str, x, y, s)}"/>`;
+  if (shadow) out += `<path fill="${escapeXml(shadow)}" d="${textD(str, x + s, y + s, s)}"/>`;
+  return out + `<path fill="${escapeXml(fill)}" d="${textD(str, x, y, s)}"/>`;
 }
 
 export function rng(seed) {
