@@ -417,15 +417,15 @@ export function renderFarm({ total, weeks: allWeeks }, { name = "Fe Anne's Farm"
 
   // house, barn and trees at 2x, standing in front of the top fence
   const SS = 2, base = Y0 - 4;
-  const cotX = 404, cotY = base - 44 * SS;
-  const barnX = 506, barnY = base - 38 * SS;
+  const cotX = 244, cotY = base - 44 * SS;
+  const barnX = 346, barnY = base - 38 * SS;
   const glow = [8, 33].map((wx) => `<rect x="${cotX + (wx + 1) * SS}" y="${cotY + 26 * SS}" width="${6 * SS}" height="${6 * SS}" fill="#ffd36b"/>`).join('');
   const smoke = [0, 1.2, 2.4].map((d) => `<rect class="smoke" x="${cotX + 34 * SS}" y="${cotY - 8}" width="8" height="8" fill="#eef2f5" style="animation-delay:${d}s"/>`).join('');
   const scenery = `
-    <g transform="translate(${312} ${base - 46 * SS}) scale(${SS})">${sprite(oak(), OAK_BY_SEASON[farmSeason], 1)}</g>
+    <g transform="translate(${152} ${base - 46 * SS}) scale(${SS})">${sprite(oak(), OAK_BY_SEASON[farmSeason], 1)}</g>
     <g transform="translate(${barnX} ${barnY}) scale(${SS})">${sprite(barn(), BARN_PAL, 1)}</g>
     <g transform="translate(${cotX} ${cotY}) scale(${SS})">${sprite(cottage(), COTTAGE_PAL, 1)}</g>${smoke}
-    <g transform="translate(${590} ${base - 46 * SS}) scale(${SS})">${sprite(oak(), OAK_BY_SEASON[farmSeason], 1)}</g>`;
+    <g transform="translate(${430} ${base - 46 * SS}) scale(${SS})">${sprite(oak(), OAK_BY_SEASON[farmSeason], 1)}</g>`;
 
   // ---- date-based events
   const LIGHTS = ['#ff5a5f', '#ffe066', '#7cc7ff', '#7fe07a'];
