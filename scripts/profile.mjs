@@ -2,31 +2,43 @@
 // profile: name, bio, website, social links, pinned repos and languages.
 
 export async function fetchProfile(login, token) {
-  const query = `query($login:String!){user(login:$login){
+  const query = `query($login:String!,$after:String){user(login:$login){
     name login bio websiteUrl
     socialAccounts(first:10){nodes{provider displayName url}}
     pinnedItems(first:6,types:REPOSITORY){nodes{... on Repository{
       name nameWithOwner description url stargazerCount isFork isArchived pushedAt createdAt primaryLanguage{name color}}}}
-    repositories(first:100,ownerAffiliations:OWNER,privacy:PUBLIC,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{
-      name nameWithOwner description url stargazerCount isFork isArchived pushedAt createdAt primaryLanguage{name color}}}
+    repositories(first:100,after:$after,ownerAffiliations:OWNER,privacy:PUBLIC,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{
+      name nameWithOwner description url stargazerCount isFork isArchived pushedAt createdAt primaryLanguage{name color}}
+      pageInfo{hasNextPage endCursor}}
   }}`;
-  const res = await fetch('https://api.github.com/graphql', {
-    method: 'POST',
-    headers: { Authorization: `bearer ${token}`, 'Content-Type': 'application/json', 'User-Agent': 'pixel-farm' },
-    body: JSON.stringify({ query, variables: { login } }),
-  });
-  const json = await res.json();
-  if (!res.ok || json.errors) throw new Error(`GitHub API error: ${JSON.stringify(json.errors || json)}`);
-  const u = json.data.user;
   const repo = (r) => ({
     name: r.name, full: r.nameWithOwner, description: r.description || '', url: r.url, stars: r.stargazerCount,
     fork: r.isFork, archived: !!r.isArchived, pushedAt: r.pushedAt, createdAt: r.createdAt, language: r.primaryLanguage?.name || null, color: r.primaryLanguage?.color || '#8a8a8a',
   });
+  let u, after = null;
+  const repos = [];
+  do {
+    const res = await fetch('https://api.github.com/graphql', {
+      method: 'POST',
+      headers: { Authorization: `bearer ${token}`, 'Content-Type': 'application/json', 'User-Agent': 'pixel-farm' },
+      body: JSON.stringify({ query, variables: { login, after } }),
+    });
+    const json = await res.json();
+    if (!res.ok || json.errors) throw new Error(`GitHub API error: ${JSON.stringify(json.errors || json)}`);
+    const page = json.data?.user;
+    if (!page) throw new Error(`GitHub user not found: ${login}`);
+    u ||= page;
+    repos.push(...page.repositories.nodes.filter(Boolean).map(repo));
+    if (!page.repositories.pageInfo.hasNextPage) break;
+    const next = page.repositories.pageInfo.endCursor;
+    if (!next || next === after) throw new Error('GitHub repository pagination returned no new cursor.');
+    after = next;
+  } while (true);
   return {
     name: u.name || u.login, login: u.login, bio: u.bio || '', website: u.websiteUrl || '',
     socials: u.socialAccounts.nodes.map((s) => ({ provider: s.provider, name: s.displayName, url: s.url })),
     pinned: u.pinnedItems.nodes.filter(Boolean).map(repo),
-    repos: u.repositories.nodes.map(repo),
+    repos,
   };
 }
 
