@@ -318,7 +318,7 @@ export function eventsOn(iso) {
 const LANTERN = ['...GG...', '.oOOOOo.', 'oOyOOyOo', 'oOOOOOOo', 'oOyyyyOo', '.oOOOOo.'];
 
 // ------------------------------------------------------------------ render
-export function renderFarm({ total, weeks: allWeeks }, { name = "Fe Anne's Farm", width = 896, fieldScale = 2, season: forced, date: forcedDate } = {}) {
+export function renderFarm({ total, weeks: allWeeks }, { name = "Fe Anne's Farm", width = 896, fieldScale = 2, season: forced, date: forcedDate, static: still = false } = {}) {
   // Fixed canvas width; the field shows as many recent weeks as fit at fieldScale.
   const FS = fieldScale;
   const W = width, X0 = 24, Y0 = 158;
@@ -468,8 +468,8 @@ export function renderFarm({ total, weeks: allWeeks }, { name = "Fe Anne's Farm"
   moonG.disc(6, 9, 1.5, 'W').disc(9, 14, 1, 'W');
   const sun = sprite(sunG.rows(), { o: '#fff3b0', y: '#ffe066', Y: '#fff7c9' }, 1, -13, -13);
   const moon = sprite(moonG.rows(), { w: '#fff6d5', W: '#e6d9a6' }, 1, -10, -10);
-  const clouds = [[14, 0, 110, 1], [42, -45, 140, 2], [26, -90, 125, 3]].map(([cy, begin, dur, seed]) =>
-    `<g>${sprite(cloud(seed), { w: '#ffffff', W: '#dce9f5' }, 2, 0, cy)}<animateTransform attributeName="transform" type="translate" from="-100 0" to="${W + 10} 0" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/></g>`).join('');
+  const clouds = [[14, 0, 110, 1], [42, -45, 140, 2], [26, -90, 125, 3]].map(([cy, begin, dur, seed], i) =>
+    `<g${still ? ` transform="translate(${120 + i * 260} 0)"` : ''}>${sprite(cloud(seed), { w: '#ffffff', W: '#dce9f5' }, 2, 0, cy)}<animateTransform attributeName="transform" type="translate" from="-100 0" to="${W + 10} 0" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/></g>`).join('');
 
   // name sign (two planks, nails)
   const tw = textWidth(name, 3);
@@ -488,7 +488,7 @@ export function renderFarm({ total, weeks: allWeeks }, { name = "Fe Anne's Farm"
   const dt = new Date(today + 'T00:00:00Z');
   const dateStr = dt.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }) + '. ' + dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   const season = farmSeason;
-  const lines = [[null, dateStr], [SEASON[season].icon, season[0].toUpperCase() + season.slice(1)], ['coin', `${total.toLocaleString('en-US')} crops`], ['heart', `${streak(weeks)} day streak`]];
+  const lines = [[null, dateStr], [SEASON[season].icon, season[0].toUpperCase() + season.slice(1)], ['coin', `${total.toLocaleString('en-US')} yearly contributions`], ['heart', `${streak(weeks)} day streak`]];
   const hudW = Math.max(...lines.map(([, s]) => textWidth(s, 2))) + 46;
   const hudH = 96;
   const hudX = W - hudW - 14, hudY = 10;
@@ -519,7 +519,7 @@ export function renderFarm({ total, weeks: allWeeks }, { name = "Fe Anne's Farm"
   let fireflies = '';
   for (let i = 0; i < 22; i++) fireflies += `<rect x="${Math.floor(rff() * W)}" y="${hy - 20 + Math.floor(rff() * 170)}" width="2" height="2" fill="#fff38a" class="ff" style="animation-delay:${(rff() * 4).toFixed(2)}s"/>`;
 
-  const view = (show, top, legA, legB) => `<g opacity="0">${viewAnim(show)}
+  const view = (show, top, legA, legB) => `<g opacity="${still && show === 'F' ? 1 : 0}">${viewAnim(show)}
         <g class="fa">${sprite([...top, ...legA], FP, 0.5, -8, -22)}</g>
         <g class="fb">${sprite([...top, ...legB], FP, 0.5, -8, -22)}</g>
       </g>`;
@@ -527,13 +527,13 @@ export function renderFarm({ total, weeks: allWeeks }, { name = "Fe Anne's Farm"
       <rect class="dr" x="12" y="-7" width="1" height="2" fill="#7cc7ff"/>
       <rect class="dr" x="13" y="-6" width="1" height="2" fill="#a8dcff" style="animation-delay:.15s"/>
       <rect class="dr" x="11" y="-5" width="1" height="2" fill="#7cc7ff" style="animation-delay:.3s"/>`;
-  const farmer = `<g>
+  const farmer = `<g${still ? ` transform="translate(${P / 2} ${P / 2})"` : ''}>
     <g class="bob">
       ${view('F', FRONT, LEGS_A, LEGS_B)}
       ${view('B', BACK, LEGS_A, LEGS_B)}
       ${view('R', SIDE, SIDE_A, SIDE_B)}
       ${view('L', SIDE.map(mirror), SIDE_A.map(mirror), SIDE_B.map(mirror))}
-      <g opacity="0">${viewAnim('FBR')}${can}</g>
+      <g opacity="${still ? 1 : 0}">${viewAnim('FBR')}${can}</g>
       <g opacity="0" transform="scale(-1 1)">${viewAnim('L')}${can}</g>
     </g>
     <animateMotion dur="${T}s" repeatCount="indefinite" path="${pathD}"/>
@@ -586,15 +586,15 @@ export function renderFarm({ total, weeks: allWeeks }, { name = "Fe Anne's Farm"
   </style>`;
 
   const night = (vals) => `<animate attributeName="opacity" dur="${T}s" repeatCount="indefinite" keyTimes="${KT}" values="${vals}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" shape-rendering="crispEdges" role="img" aria-labelledby="t d">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" shape-rendering="crispEdges" role="img" aria-labelledby="t d">
 <title id="t">${name.replace(/'/g, '&#39;')}</title>
-<desc id="d">A pixel-art farm grown from ${total} GitHub contributions in the last year. Each day is a tilled plot; busier days grow bigger crops, the year runs through four seasons, and a little farmer waters the field from morning to night.</desc>
+<desc id="d">A pixel-art farm showing the most recent ${cols} weeks of GitHub contributions. Each day is a tilled plot; busier days grow bigger crops. The farm is dressed for the current season. The yearly contribution total appears in the panel.</desc>
 ${defs}${style}
 <g clip-path="url(#frame)">
   <rect width="${W}" height="${H}" fill="url(#sky)"/>
   <g opacity="0">${stars}${night('0;0;0;.6;1;1;.3;0')}</g>
-  <g>${sun}<animateMotion dur="${T}s" repeatCount="indefinite" path="${sunArc}" keyPoints="0;1;1" keyTimes="0;0.64;1" calcMode="linear"/></g>
-  <g>${moon}<animateMotion dur="${T}s" repeatCount="indefinite" path="${sunArc}" keyPoints="0;0;1;1" keyTimes="0;0.62;0.99;1" calcMode="linear"/></g>
+  <g${still ? ` transform="translate(${Math.round(W * 0.53)} 35)"` : ''}>${sun}<animateMotion dur="${T}s" repeatCount="indefinite" path="${sunArc}" keyPoints="0;1;1" keyTimes="0;0.64;1" calcMode="linear"/></g>
+  ${still ? '' : `<g>${moon}<animateMotion dur="${T}s" repeatCount="indefinite" path="${sunArc}" keyPoints="0;0;1;1" keyTimes="0;0.62;0.99;1" calcMode="linear"/></g>`}
   ${clouds}
   ${far}${near}${forest}${meadow}
   ${sign}${hud}
@@ -619,6 +619,11 @@ ${defs}${style}
 </g>
 <rect x="1.5" y="1.5" width="${W - 3}" height="${H - 3}" rx="11" fill="none" stroke="#4a2a14" stroke-width="3"/>
 </svg>`;
+  if (!still) return svg;
+  // A separate SVG is selected by <picture> for people requesting less motion.
+  // Remove both SMIL and CSS animation so the still version is truly stationary.
+  return svg.replace(/<animate(?:Motion|Transform)?\b[^>]*\/>/g, '')
+    .replace(/<style>[\s\S]*?<\/style>/, '<style>.w,.sp,.pt,.smoke,.ff,.zz,.dr,.hrt,.fw,.fb{display:none}</style>');
 }
 
 export { CROPS, CP, FRONT, FP, ICONS };

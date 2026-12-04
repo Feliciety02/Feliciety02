@@ -1,15 +1,15 @@
 # 🌱 How this farm works
 
-My profile README is **generated** — every picture on it is an animated SVG drawn by the scripts in this repo from my live GitHub data. Nothing is hand-edited, so the page stays up to date on its own.
+My profile README is **generated** — every picture on it is an SVG drawn by the scripts in this repo from my live GitHub data. The farm, dialogue, and inventory have still versions for visitors who prefer reduced motion. Nothing is hand-edited, so the page stays up to date on its own.
 
 ## 🧺 What's on the page
 
 | Section | Made by | Data it uses |
 |---|---|---|
-| 🌾 Farm | `scripts/farm.mjs` | Contribution calendar — each crop is one day; more contributions = bigger crops |
+| 🌾 Farm | `scripts/farm.mjs` | Most recent 26 weeks of the contribution calendar — each crop is one day; the yearly total appears in the panel |
 | 💬 Dialogue box | `scripts/cards.mjs` → `renderDialogue` | Name, bio, latest repo + my pixel portrait |
 | 🎒 Inventory | `scripts/cards.mjs` → `renderInventory` | Languages across my own (non-fork) repos |
-| 📜 Quest log | `scripts/cards.mjs` → `renderQuest` | Pinned repos (or `quests` in the config) |
+| 📜 Quest log | `scripts/cards.mjs` → `renderQuest` | Recent own repos ranked by activity, stars, description, and whether they are pinned; configurable to use only pins or an explicit list |
 | 📮 Mailbox | `scripts/cards.mjs` → `renderMail` | Social links + website from my profile |
 
 
@@ -30,7 +30,7 @@ She is drawn at half-pixel scale (32×48) so she has more detail than the crops,
 - **Pixel sprites as text grids** — every sprite is a list of strings where each character is a colour, turned into SVG by `sprite()` in `scripts/pixel.mjs` (one `<path>` per colour keeps files tiny).
 - **Pixel font** — a hand-made 5×7 font (`GLYPHS`) renders all the text, so it looks the same everywhere.
 - **Logos** — 16×16 pixel takes on language and social icons live in `scripts/logos.mjs`; unknown languages get an initials tile.
-- **Animation without JavaScript** — GitHub shows README images through `<img>`, which blocks scripts, so all motion uses SMIL (`<animate>`, `<animateMotion>`) and CSS keyframes: the farmer walking the rows, the day/night cycle, the typewriter text.
+- **Animation without JavaScript** — GitHub shows README images through `<img>`, which blocks scripts, so motion uses SMIL (`<animate>`, `<animateMotion>`) and CSS keyframes: the farmer walking the rows, the day/night cycle, the typewriter text. A `<picture>` source selects still SVGs when the visitor requests reduced motion.
 
 ## ⚙️ How it stays fresh
 
@@ -51,7 +51,7 @@ She is drawn at half-pixel scale (32×48) so she has more detail than the crops,
 }
 ```
 
-Other keys: `name` (display name), `intro` (custom dialogue lines) and `quests` (repo names to show instead of pins).
+Other keys: `name` (display name), `intro` (custom dialogue lines), `questSource: "pinned"` (use pinned repos), and `quests` (an explicit list of repo names, taking priority over `questSource`). Otherwise the quest log uses the ranked recent repos.
 
 ## 💻 Preview locally
 
@@ -60,6 +60,6 @@ node scripts/build.mjs --sample   # offline, uses sample data
 node scripts/serve.mjs            # http://localhost:4782
 ```
 
-With a token you can build from real data: `GITHUB_TOKEN=... GH_LOGIN=Feliciety02 node scripts/build.mjs`.
+The preview server renders the generated `README.md` at `/`. With a token you can build from real data: `GITHUB_TOKEN=... GH_LOGIN=Feliciety02 node scripts/build.mjs`.
 
 > Edit the scripts, not `README.md` — the next run overwrites it.

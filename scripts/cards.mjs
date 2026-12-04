@@ -16,7 +16,7 @@ function woodFrame(w, h) {
     ${stud(5, 5)}${stud(w - 11, 5)}${stud(5, h - 11)}${stud(w - 11, h - 11)}`;
 }
 
-export function renderDialogue(lines, { portrait, name = 'Fe Anne' } = {}) {
+export function renderDialogue(lines, { portrait, name = 'Fe Anne', static: still = false } = {}) {
   const H = 288;
   const tx = 40, ty = 46, lh = 34, adv = 12;
   const totalChars = lines.reduce((n, l) => n + l.length, 0);
@@ -29,11 +29,11 @@ export function renderDialogue(lines, { portrait, name = 'Fe Anne' } = {}) {
     for (let k = 1; k <= line.length; k++) { kt.push(((clock + k / cps) / T).toFixed(4)); vals.push(String(k * adv)); }
     kt.push('0.985'); vals.push('0');
     clock += line.length / cps + 0.3;
-    clips += `<clipPath id="l${i}"><rect x="${tx}" y="${y - 2}" height="${lh}" width="0"><animate attributeName="width" dur="${T}s" repeatCount="indefinite" calcMode="discrete" keyTimes="${kt.join(';')}" values="${vals.join(';')}"/></rect></clipPath>`;
-    body += `<g clip-path="url(#l${i})">${text(line, tx, y, 2, '#4a2a14', '#ecd4a4')}</g>`;
+    if (!still) clips += `<clipPath id="l${i}"><rect x="${tx}" y="${y - 2}" height="${lh}" width="0"><animate attributeName="width" dur="${T}s" repeatCount="indefinite" calcMode="discrete" keyTimes="${kt.join(';')}" values="${vals.join(';')}"/></rect></clipPath>`;
+    body += `<g${still ? '' : ` clip-path="url(#l${i})"`}>${text(line, tx, y, 2, '#4a2a14', '#ecd4a4')}</g>`;
   });
   const cx = tx + textWidth(lines.at(-1), 2) + 10, cy = ty + (lines.length - 1) * lh + 4;
-  const cursor = `<g opacity="0"><g class="hop">${sprite(['#####', '.###.', '..#..'], { '#': '#c23a4c' }, 2, cx, cy)}</g>
+  const cursor = still ? '' : `<g opacity="0"><g class="hop">${sprite(['#####', '.###.', '..#..'], { '#': '#c23a4c' }, 2, cx, cy)}</g>
     <animate attributeName="opacity" dur="${T}s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;${(clock / T).toFixed(3)};0.985" values="0;1;0"/></g>`;
 
   // portrait panel on the right: thick wooden frame, tan backdrop with notched
@@ -69,16 +69,16 @@ export function renderDialogue(lines, { portrait, name = 'Fe Anne' } = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" shape-rendering="crispEdges" role="img" aria-labelledby="t">
 <title id="t">${lines.join(' ').replace(/\*/g, '').replace(/&/g, '&amp;').replace(/'/g, '&#39;')}</title>
 <defs>${clips}</defs>
-<style>.bob{animation:bob 2.4s steps(1) infinite}@keyframes bob{50%{transform:translateY(2px)}}
+${still ? '' : `<style>.bob{animation:bob 2.4s steps(1) infinite}@keyframes bob{50%{transform:translateY(2px)}}
 .hop{animation:hop .8s steps(1) infinite}@keyframes hop{50%{transform:translateY(3px)}}
-@media (prefers-reduced-motion:reduce){.bob,.hop{animation:none}}</style>
+@media (prefers-reduced-motion:reduce){.bob,.hop{animation:none}}</style>`}
 ${woodFrame(W, H)}
 ${body}${cursor}
 ${panel}
 </svg>`;
 }
 
-export function renderInventory(items) {
+export function renderInventory(items, { static: still = false } = {}) {
   const slot = 72, pitch = 80, cols = items.length;
   const gridW = cols * pitch - (pitch - slot);
   const x0 = Math.round((W - gridW) / 2), y0 = 52;
@@ -86,7 +86,7 @@ export function renderInventory(items) {
   const H = barY + 26 + 24;
   const step = 1.6, T = +(cols * step).toFixed(2);
   const kt = items.map((_, i) => (i / cols).toFixed(4));
-  const onlyAt = (i) => `<animate attributeName="opacity" dur="${T}s" repeatCount="indefinite" calcMode="discrete" keyTimes="${kt.join(';')}" values="${items.map((_, j) => (j === i ? 1 : 0)).join(';')}"/>`;
+  const onlyAt = (i) => still ? '' : `<animate attributeName="opacity" dur="${T}s" repeatCount="indefinite" calcMode="discrete" keyTimes="${kt.join(';')}" values="${items.map((_, j) => (j === i ? 1 : 0)).join(';')}"/>`;
 
   let slots = '', names = '';
   items.forEach((it, i) => {
@@ -102,15 +102,15 @@ export function renderInventory(items) {
     names += `<g opacity="${i === 0 ? 1 : 0}">${text(label, Math.round(W / 2 - textWidth(label, 2) / 2), barY + 7, 2, '#4a2a14')}${onlyAt(i)}</g>`;
   });
   const vals = items.map((_, i) => `${x0 + i * pitch - 6} ${y0 - 6}`).join(';');
-  const cursor = `<g><path fill="none" stroke="#c23a4c" stroke-width="4" d="M2 2h${slot + 8}v${slot + 8}h-${slot + 8}z"/>
+  const cursor = `<g${still ? ` transform="translate(${x0 - 6} ${y0 - 6})"` : ''}><path fill="none" stroke="#c23a4c" stroke-width="4" d="M2 2h${slot + 8}v${slot + 8}h-${slot + 8}z"/>
     <path fill="#ffe066" d="M0 0h10v4h-6v6h-4zM${slot + 2} 0h10v10h-4v-6h-6zM0 ${slot + 2}h4v6h6v4h-10zM${slot + 8} ${slot + 2}h4v10h-10v-4h6z"/>
-    <animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="${T}s" repeatCount="indefinite" keyTimes="${kt.join(';')}" values="${vals}"/></g>`;
+    ${still ? '' : `<animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="${T}s" repeatCount="indefinite" keyTimes="${kt.join(';')}" values="${vals}"/>`}</g>`;
 
   const title = 'Inventory';
   const tag = 'Languages & tools I build with';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" shape-rendering="crispEdges" role="img" aria-labelledby="t">
 <title id="t">Tech stack: ${items.map((i) => i.label).join(', ')}</title>
-<style>.it{animation:it 2s steps(2) infinite}@keyframes it{50%{transform:translateY(-2px)}}@media (prefers-reduced-motion:reduce){.it{animation:none}}</style>
+${still ? '' : `<style>.it{animation:it 2s steps(2) infinite}@keyframes it{50%{transform:translateY(-2px)}}@media (prefers-reduced-motion:reduce){.it{animation:none}}</style>`}
 ${woodFrame(W, H)}
 ${text(title, x0, 26, 2, '#c23a4c', '#f0d09a')}
 ${text(tag, x0 + gridW - textWidth(tag, 2), 26, 2, '#8a5a33')}
