@@ -9,7 +9,7 @@ My profile README is **generated** — every picture on it is an SVG drawn by th
 | 🌾 Farm | `scripts/farm.mjs` | Most recent 26 weeks of the contribution calendar — each crop is one day; the yearly total appears in the panel |
 | 💬 Dialogue box | `scripts/cards.mjs` → `renderDialogue` | Name, bio, latest repo + my pixel portrait |
 | 🎒 Inventory | `scripts/cards.mjs` → `renderInventory` | Languages across my own (non-fork) repos |
-| 📜 Quest log | `scripts/cards.mjs` → `renderQuest` | Recent own repos ranked by activity, stars, description, and whether they are pinned; configurable to use only pins or an explicit list |
+| 📜 Quest log | `scripts/cards.mjs` → `renderQuest` | Own public repos ranked by activity, stars, description, and whether they are pinned; configurable to use only pins or an explicit list |
 | 📮 Mailbox | `scripts/cards.mjs` → `renderMail` | Social links + website from my profile |
 
 
@@ -51,7 +51,7 @@ She is drawn at half-pixel scale (32×48) so she has more detail than the crops,
 }
 ```
 
-Other keys: `name` (display name), `intro` (custom dialogue lines), `questSource: "pinned"` (use pinned repos), and `quests` (an explicit list of repo names, taking priority over `questSource`). Otherwise the quest log uses the ranked recent repos.
+Other keys: `name` (display name), `intro` (custom dialogue lines), `questSource: "pinned"` (use pinned repos), and `quests` (an explicit list of repo names, taking priority over `questSource`). Otherwise the quest log uses the ranked recent repos. The generator fetches all pages of public repositories and reports an error if a configured quest name cannot be found.
 
 ## 💻 Preview locally
 
@@ -60,6 +60,6 @@ node scripts/build.mjs --sample   # offline, uses sample data
 node scripts/serve.mjs            # http://localhost:4782
 ```
 
-The preview server renders the generated `README.md` at `/`. With a token you can build from real data: `GITHUB_TOKEN=... GH_LOGIN=Feliciety02 node scripts/build.mjs`.
+The preview server renders the generated `README.md` at `/`. With a token you can build from real data: `GITHUB_TOKEN=... GH_LOGIN=Feliciety02 node scripts/build.mjs`. Without a token, use `--sample` explicitly; a plain build stops before changing the profile.
 
 > Edit the scripts, not `README.md` — the next run overwrites it.
